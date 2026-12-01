@@ -12,7 +12,7 @@ autoscaling:
   # -- Min amount of replicas. 2 keeps the workload up when a Spot node is reclaimed.
   minReplicas: 2
   # -- Max amount of replicas
-  maxReplicas: 100
+  maxReplicas: 8
   # -- Target CPU utilization percentage of the request (hpa only)
   targetCPUUtilizationPercentage: 80
   # -- Target memory utilization percentage of the request (hpa only). Empty disables the memory metric.
