@@ -9,8 +9,8 @@ autoscaling:
   enabled: false
   # -- Scaler to render: `hpa` (HorizontalPodAutoscaler on CPU/memory) or `keda` (KEDA ScaledObject, needs KEDA on the cluster)
   type: hpa
-  # -- Min amount of replicas
-  minReplicas: 1
+  # -- Min amount of replicas. 2 keeps the workload up when a Spot node is reclaimed.
+  minReplicas: 2
   # -- Max amount of replicas
   maxReplicas: 100
   # -- Target CPU utilization percentage of the request (hpa only)
