@@ -2,17 +2,36 @@
 replicaCount: 1
 # -- Optional Deployment strategy. Empty preserves Kubernetes defaults. Recreate waits for old pods during controller-managed upgrades; it is not a consumer fence.
 deploymentStrategy: {}
-# -- Autoscaling configuration. [Documentation](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/).
+# -- Autoscaling configuration. When enabled, replicaCount is ignored and the scaler owns the replica count. [Documentation](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/).
 # @default -- `{}`
 autoscaling:
-  # -- Whether to enable HPA or not
+  # -- Whether to enable autoscaling or not
   enabled: false
-  # -- Min amount of replicas
-  minReplicas: 1
+  # -- Scaler to render: `hpa` (HorizontalPodAutoscaler on CPU/memory) or `keda` (KEDA ScaledObject, needs KEDA on the cluster)
+  type: hpa
+  # -- Min amount of replicas. 2 keeps the workload up when a Spot node is reclaimed.
+  minReplicas: 2
   # -- Max amount of replicas
-  maxReplicas: 100
-  # -- Target CPU utilization percentage
+  maxReplicas: 8
+  # -- Target CPU utilization percentage of the request (hpa only)
   targetCPUUtilizationPercentage: 80
+  # -- Target memory utilization percentage of the request (hpa only). Empty disables the memory metric.
+  targetMemoryUtilizationPercentage: ''
+  # -- Scale up/down behavior, applies to both types. [Documentation](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/#configurable-scaling-behavior)
+  behavior: {}
+  # -- KEDA ScaledObject settings (keda only). [Documentation](https://keda.sh/docs/latest/reference/scaledobject-spec/)
+  # @default -- `{}`
+  keda:
+    # -- Seconds between trigger checks
+    pollingInterval: 30
+    # -- Seconds to wait after the last active trigger before scaling back to zero. Only relevant with minReplicas 0.
+    cooldownPeriod: 300
+    # -- Replica count to fall back to when a trigger keeps failing, e.g. `{failureThreshold: 3, replicas: 2}`
+    fallback: {}
+    # -- ScaledObject annotations, e.g. `autoscaling.keda.sh/paused-replicas`
+    annotations: {}
+    # -- List of KEDA triggers, passed through as is. Required. [Scalers](https://keda.sh/docs/latest/scalers/)
+    triggers: []
 # -- Type of kuberenetes deployment (Deployment, StatefulSet)
 type: Deployment
 # -- Image configuration. [Documentation](https://kubernetes.io/docs/concepts/containers/images/).
